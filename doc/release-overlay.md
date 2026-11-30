@@ -30,7 +30,10 @@
 1. 构建并 `wrangler deploy` 主 Worker（与上游一致）。
 2. `wrangler deploy` 桥接 Worker `cloud-mail-ci-init`，拿到它的 `*.workers.dev` 地址。
 3. 验收桥接：用随机错误 secret 发一次 `GET`，必须返回 `200 ❌ JWT secret mismatch`；
-   用同一错误 secret 发一次 `POST`，必须直接返回 `405`（桥接自身拒绝，不转发）。
+   用同一错误 secret 发一次 `POST`，必须返回 `405`（桥接自身拒绝，不转发）。
+   workers.dev 路由在边缘逐请求生效，`GET` 和 `POST` 都可能先收到 `404` + `error code: 1042`；
+   两者各做有限重试（最多 12 次，间隔 5 秒），只把最终结果算作失败。
+   `POST` 只在「`404` 且响应体含 `error code: 1042`」时重试，其它响应立即判定。
    该步骤不打印真实 `JWT_SECRET`，失败则终止本次发布。
 4. 请求 `https://cloud-mail-ci-init.<account>.workers.dev/<JWT_SECRET>`；桥接 Worker 用
    service binding 转发到主 Worker 的 `/api/init/:secret`，不经过 zone 的 HTTP 边缘。
@@ -78,6 +81,18 @@ git checkout release && git merge origin/main && git push origin release
 合并冲突通常说明上游改了 `deploy-cloudflare.yml`（工作流里的 `Overlay drift notice`
 会给出 `::warning::`）。此时按上游新版本重新拷贝该文件、重放本文件列出的 3 处改动，
 并更新 drift 校验里的 sha256。
+
+## 当前已知偏差
+
+上游 `2e4d6de`（2026-11-18）给发布流程加了 `PASSWORD` 环境变量和对应的 `sed` 替换，
+因为 `wrangler-action.toml` 里有 `password = "${PASSWORD}"`。本仓库没有配置 `PASSWORD`
+secret，覆盖副本也还没同步这两行，因此：
+
+- `Overlay drift notice` 会持续输出 `::warning::`（`b61ef2a7c70a` -> `2b16aa2fa980`），属预期结果。
+- 主 Worker 的 `password` 变量保持字面量 `${PASSWORD}`。`initAdmin` 只在管理员账号不存在时
+  建号，生产库已有该账号，所以当前没有实际影响。
+- 若直接同步，未配置的 `PASSWORD` 会被 `sed` 替换成空串，初始化就跳过建号。
+  这属于线上行为变更，需单独确认后再更新副本，并同步更新 drift 校验里的 sha256。
 
 ## 何时可以删除覆盖
 

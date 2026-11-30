@@ -305,10 +305,27 @@ jobs:
             set -e
           done
 
-          set +e
-          CODE_POST=$(curl -s -o guard-post.txt -w "%{http_code}" -X POST "$BRIDGE_URL/$BAD_SECRET")
-          POST_STATUS=$?
-          set -e
+          # The workers.dev route propagates per request at the edge: even after the GET
+          # reached the bridge, the POST can still answer 404 `error code: 1042`. Retry
+          # only that temporary signature, then assert the real 405 from the bridge.
+          post_attempt=0
+          while :; do
+            set +e
+            CODE_POST=$(curl -s -o guard-post.txt -w "%{http_code}" -X POST "$BRIDGE_URL/$BAD_SECRET")
+            POST_STATUS=$?
+            set -e
+
+            if [ "$CODE_POST" = "404" ] && grep -q 'error code: 1042' guard-post.txt; then
+              post_attempt=$((post_attempt + 1))
+              if [ "$post_attempt" -gt 12 ]; then
+                fail "bridge POST still not routable after 12 attempts (HTTP $CODE_POST, body: $(head -c 120 guard-post.txt))"
+              fi
+              echo "attempt $post_attempt: bridge POST not routable yet (HTTP $CODE_POST, error code: 1042); retrying"
+              sleep 5
+              continue
+            fi
+            break
+          done
 
           BODY_GET=$(printf '%s' "$(cat guard-get.txt)" | head -c 200)
           BODY_POST=$(printf '%s' "$(cat guard-post.txt)" | head -c 200)
