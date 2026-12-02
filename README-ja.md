@@ -1,7 +1,7 @@
 <p align="center">
     <img src="doc/demo/logo.png" width="80px" />
     <h1 align="center">Cloud Mail</h1>
-    <p align="center">An all-in-one email service platform powered by Cloudflare</p>
+    <p align="center"><strong>An all-in-one email service platform powered by Cloudflare</strong></p>
     <p align="center">
         <a href="https://www.cloudflare.com/" target="_blank">
             <img src="https://img.shields.io/badge/Cloudflare-F38020?labelColor=F38020&amp;color=F38020&amp;logo=cloudflare&amp;logoColor=white" alt="Cloudflare" />
@@ -12,10 +12,13 @@
         <a href="https://github.com/maillab/cloud-mail/tree/main?tab=MIT-1-ov-file" target="_blank" >
             <img src="https://img.shields.io/badge/license-MIT-green" />
         </a>
+        <a href="https://github.com/maillab/cloud-mail/stargazers" target="_blank">
+            <img src="https://img.shields.io/github/stars/maillab/cloud-mail" alt="GitHub stars" />
+        </a>
     </p>
     <p align="center">
         <a href="https://skymail.ink">デモサイト</a> · <a href="https://docs.skymail.ink/en/">デプロイガイド</a> ·
-        <a href="/README.md">简体中文</a> | <a href="/README-en.md">English</a> | 日本語
+        <a href="README.md">English</a> | <a href="README-zh.md">简体中文</a> | 日本語
     </p>
     <p align="center">
         <a href="https://trendshift.io/repositories/20459" target="_blank" >
@@ -34,24 +37,6 @@
 | ![](/doc/demo/en/demo.jpg)  | ![](/doc/demo/en/demo1.jpg) |
 |-----------------------------|-----------------------------|
 | ![](/doc/demo/en/demo2.jpg) | ![](/doc/demo/en/demo3.jpg) |
-
-## おすすめのプロジェクト
-
-<table>
-  <tr>
-    <td valign="middle">
-      <a href="https://github.com/pixtalelab/pixtale">
-        <img width="30" src="https://img.022335.xyz/logo.png" alt="Pixtale" align="middle">
-      </a>
-    </td>
-    <td valign="middle">
-      <a href="https://github.com/pixtalelab/pixtale">Pixtale</a>
-    </td>
-    <td valign="middle">
-      セルフホスト型のクラウドストレージ写真アルバムアプリ
-    </td>
-  </tr>
-</table>
 
 ## 機能
 
